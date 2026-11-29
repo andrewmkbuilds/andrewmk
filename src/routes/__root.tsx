@@ -39,6 +39,13 @@ const gtagLoader = [
   `gtag('config',${JSON.stringify(GA_MEASUREMENT_ID)});`,
 ].join("");
 
+// Impact.com affiliate tracking. Declared on the root route so the snippet sits
+// in the <head> exactly once (the homepage included) and Impact's Add Website
+// verification can find it. The inline half only registers the global queue and
+// the two calls; the tracker library itself loads async from Impact's CDN.
+const IMPACT_TRACKING_SCRIPT =
+  "(function(i,m,p,a,c,t){c.ire_o=p;c[p]=c[p]||function(){(c[p].a=c[p].a||[]).push(arguments)};t=a.createElement(m);var z=a.getElementsByTagName(m)[0];t.async=1;t.src=i;z.parentNode.insertBefore(t,z)})('https://utt.impactcdn.com/P-A6598655-8583-4c49-9219-a8af2515e1871.js','script','impactStat',document,window);impactStat('transformLinks');impactStat('trackImpression');";
+
 // Inject the public Supabase config (URL + publishable key) from server-side
 // process.env into the browser at runtime, so the client works even when the
 // VITE_ build-time variables aren't set (e.g. in a preview sandbox).
@@ -125,6 +132,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           src: `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`,
         },
         { type: "text/javascript", children: gtagLoader },
+        { type: "text/javascript", children: IMPACT_TRACKING_SCRIPT },
         ...(supabaseBootstrap
           ? [{ type: "text/javascript", children: supabaseBootstrap }]
           : []),
