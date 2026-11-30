@@ -1037,6 +1037,11 @@ removed from Header/Footer/PageTransition, and each route ships its own chunk (e
 unchanged and Vite's default localhost behaviour applies. The compose file passes
 `BASE44_PREVIEW_MODE` through from the platform unchanged.
 
+The Impact.com affiliate tag (`IMPACT_TRACKING_SCRIPT` in `src/routes/__root.tsx`) is skipped when
+`BASE44_PREVIEW_MODE === "1"` and emitted otherwise. Impact's CDN answers the tag request with a
+403 from the sandbox, which Chrome reports as a blocked script (ORB), so the preview must not
+request it; production builds have the flag unset and ship the tag exactly once in `<head>`.
+
 ## React Bits and 21st.dev
 
 The component registries, and exactly what was taken from each (2026-11-01).
